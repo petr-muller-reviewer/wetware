@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Review of petr-muller/wetware#231</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    max-width: 860px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    color: #1a1a1a;
+    background: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e6e6e6; background: #12141a; }
+    a { color: #7cb8ff; }
+    code, pre { background: #1e2128 !important; color: #e6e6e6 !important; }
+    .card { background: #1a1d24 !important; border-color: #333 !important; }
+    .meta { background: #1a1d24 !important; border-color: #333 !important; }
+  }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #f4f4f4;
+    border-radius: 4px;
+  }
+  code { padding: 0.1em 0.4em; font-size: 0.9em; }
+  pre { padding: 0.8em 1em; overflow-x: auto; font-size: 0.85em; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.2rem; }
+  h2 { font-size: 1.2rem; margin-top: 2.2rem; border-bottom: 1px solid #ddd; padding-bottom: 0.3rem; }
+  .meta {
+    background: #f7f7f9; border: 1px solid #e2e2e6; border-radius: 8px;
+    padding: 1rem 1.2rem; margin: 1rem 0 1.5rem; font-size: 0.92rem;
+  }
+  .meta div { margin: 0.15rem 0; }
+  .verdict {
+    display: inline-block; padding: 0.3em 0.9em; border-radius: 999px;
+    font-weight: 600; font-size: 0.95rem;
+  }
+  .verdict.request-changes { background: #fde2e1; color: #8a1f1a; }
+  @media (prefers-color-scheme: dark) {
+    .verdict.request-changes { background: #4a1f1c; color: #ff9a92; }
+  }
+  .card {
+    border: 1px solid #e2e2e6; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0;
+    background: #fff;
+  }
+  .sev { font-weight: 700; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.04em;
+    padding: 0.15em 0.6em; border-radius: 4px; margin-right: 0.5em; }
+  .sev.blocking { background: #fde2e1; color: #8a1f1a; }
+  .sev.minor { background: #fff3cd; color: #7a5c00; }
+  .sev.resolved { background: #d7f5df; color: #196c33; }
+  @media (prefers-color-scheme: dark) {
+    .sev.blocking { background: #4a1f1c; color: #ff9a92; }
+    .sev.minor { background: #4a3c00; color: #ffd766; }
+    .sev.resolved { background: #16401f; color: #7bdb99; }
+  }
+  .card.resolved { opacity: 0.85; }
+  ul { padding-left: 1.4rem; }
+  li { margin: 0.3rem 0; }
+</style>
+</head>
+<body>
+
+<h1>Review of petr-muller/wetware#231</h1>
+<div class="meta">
+  <div><strong>Title:</strong> docs: add repo-local documentation system</div>
+  <div><strong>Base:</strong> main</div>
+  <div><strong>Head SHA:</strong> <code>5d967ef28a7cf77213a81524da0bb569a10cfe5b</code></div>
+  <div><strong>Reviewed at:</strong> 2026-07-17T18:58:44Z</div>
+  <div><strong>Link:</strong> <a href="https://github.com/petr-muller/wetware/pull/231">github.com/petr-muller/wetware/pull/231</a></div>
+</div>
+
+<h2>Verdict</h2>
+<p><span class="verdict request-changes">Request changes</span></p>
+<p>The documentation itself is unusually accurate — a full fact-check against source (error variants, line
+counts, startup sequence, SQL schema, several specific implementation claims) turned up zero fabrications.
+But the PR's branch was forked before <code>#230</code> (entity parent/child relations) merged into
+<code>main</code>, and <code>#230</code> is already part of this PR's actual merge base. The new docs
+system therefore omits an entire already-shipped feature and will be stale the moment it merges —
+undercutting its own premise that "docs and code must agree." Rebase and add the missing coverage (or
+commit to an immediate follow-up) before merging.</p>
+
+<h2>What this PR does</h2>
+<ul>
+  <li>Adds a repo-local docs knowledge base: <code>docs/systems/</code>, <code>docs/flows/</code>,
+    <code>docs/architecture/</code> (+ 11 ADRs), <code>docs/glossary.md</code>, routed through a new root
+    <code>AGENTS.md</code>.</li>
+  <li>Migrates all 11 <code>specs/*.md</code> feature specs into ADRs 0001&ndash;0011 (dates backfilled
+    from git history) and deletes <code>specs/</code>.</li>
+  <li>Removes <code>src/storage/sqlite.rs</code>, confirmed genuinely orphaned dead code.</li>
+  <li>Fixes two stale <code>README.md</code> claims (<code>wet notes</code> &rarr;
+    <code>wet thoughts</code>; database default location).</li>
+  <li>No behavioral code changes; CI green (build/lint/coverage all SUCCESS).</li>
+</ul>
+
+<h2>Findings</h2>
+<p>None currently open from this reviewer. See "Resolved" below for history. Note: petr-muller's
+(human) <code>CHANGES_REQUESTED</code> review still stands unaddressed by their own re-review — see
+Open questions.</p>
+
+<h2>Resolved</h2>
+
+<div class="card resolved">
+  <div><span class="sev resolved">Resolved</span><strong>Docs omit the entity-relate feature already in the PR's base branch</strong> &mdash; fixed in <code>24f31ba5</code></div>
+  <p><code>docs/systems/cli.md</code>, <code>docs/architecture/README.md</code>,
+  <code>docs/systems/storage.md</code>, <code>docs/systems/tui.md</code>,
+  <code>docs/flows/tui-entity-filter.md</code></p>
+  <p><strong>Original concern:</strong> This PR's head (<code>5d967ef</code>) was forked from
+  <code>8af1cb4</code>, but its GitHub merge base is <code>e28b941</code> &mdash; current <code>main</code>
+  tip, which already includes <code>#230</code> ("add directed parent/child relations between entities":
+  <code>wet entity relate</code>/<code>unrelate</code>, DAG child relations, recursive-CTE-based transitive
+  thought filtering used by <code>--on</code>, <code>entity show</code>, and the TUI entity picker).
+  Verified via GitHub API that <code>src/cli/entity_relate.rs</code> exists at the base commit but not at
+  the PR head; grepped the full diff for
+  <code>relate</code>/<code>unrelate</code>/<code>parent</code>/<code>child</code> &mdash; zero hits
+  outside template boilerplate.</p>
+  <p><strong>Resolution:</strong> Commit <code>24f31ba5</code> ("docs: rebase onto entity-relations, fold
+  delete-thought into cli/tui docs") rebased onto main and added
+  <code>docs/architecture/decisions/0012-entity-relations.md</code>, plus updates to <code>cli.md</code>
+  (new <code>entity relate</code>/<code>entity unrelate</code> subcommand rows and notes on
+  <code>SelfRelation</code>/<code>RelationCycle</code>), <code>storage.md</code> (<code>entity_relations</code>
+  schema, <code>EntityRelationsRepository</code>, recursive CTE reachability query), <code>tui.md</code>,
+  <code>errors.md</code>, and <code>flows/tui-entity-filter.md</code> (transitive filtering). Verified
+  directly against repo contents at head <code>11cdd774</code>.</p>
+</div>
+
+<div class="card resolved">
+  <div><span class="sev resolved">Resolved</span><strong><code>tui.md</code> restore() attribution</strong> &mdash; fixed in <code>24f31ba5</code></div>
+  <p><code>docs/systems/tui.md:1</code></p>
+  <p><strong>Original concern:</strong> Doc attributed the unconditional <code>ratatui::restore()</code>
+  call to <code>App::run</code>; it's actually <code>cli/tui.rs::execute</code> that calls
+  <code>restore()</code> after <code>run()</code> returns.</p>
+  <p><strong>Resolution:</strong> <code>docs/systems/tui.md</code> now reads "<code>cli/tui.rs::execute</code>
+  (not <code>App::run</code> itself) always calls <code>ratatui::restore()</code> after
+  <code>App::run</code>". Verified directly against repo contents at head <code>11cdd774</code>.</p>
+</div>
+
+<div class="card resolved">
+  <div><span class="sev resolved">Resolved</span><strong>Docs too specific / prefer conceptual language</strong> &mdash; raised by human reviewer petr-muller, addressed in <code>11cdd774</code></div>
+  <p>General &mdash; no single file anchor.</p>
+  <p><strong>Original concern</strong> (petr-muller, human, <code>CHANGES_REQUESTED</code> review 4725390396,
+  2026-07-17T19:04:55Z): fact-checking against exact line counts/specifics indicates the docs are written
+  too specifically and will maintain poorly; asked for more abstract, concept-level language throughout.</p>
+  <p><strong>Resolution:</strong> Author (issue comment, 2026-07-17T19:15:39Z) added an explicit
+  <code>docs/STYLE.md</code> rule distinguishing incidental structural facts (line/byte counts, "N things"
+  framing &mdash; drift on every unrelated edit, no explanatory value) from actual behavioral constants
+  (size limits, display caps &mdash; explain real behavior, belong in the doc). Dropped the
+  <code>main.rs</code>/<code>lib.rs</code> line-count mentions from <code>docs/systems/entry-points.md</code>
+  (verified absent at head <code>11cdd774</code>). Audited the rest of the docs and found no other pure
+  code-shape framing; kept behavioral constants (10,000-char thought limit, 5-latest cap,
+  <code>MIN_PREVIEW_WIDTH</code>, schema DDL, command tables, error variant lists) as legitimate reference
+  material, inviting the reviewer to flag any specific remaining spots.</p>
+  <p><em>Note: this was a human reviewer's <code>CHANGES_REQUESTED</code> review with no inline anchor —
+  judged substantively addressed by the automated reviewer, but petr-muller has not yet re-reviewed or
+  approved. Their review still shows as <code>CHANGES_REQUESTED</code> on GitHub.</em></p>
+</div>
+
+<h2>Things I checked and was fine with</h2>
+<ul>
+  <li><code>src/storage/sqlite.rs</code> deletion: genuinely orphaned &mdash; unreferenced module, uses
+    <code>crate::model::Thought</code>/<code>super::Storage</code>/<code>anyhow</code>, none of which exist
+    in the current crate layout.</li>
+  <li><code>docs/systems/errors.md</code>'s 11-variant <code>ThoughtError</code> list matches
+    <code>src/errors/thought_error.rs</code> exactly (names and shapes).</li>
+  <li><code>docs/systems/entry-points.md</code>'s line counts (<code>main.rs</code> 79,
+    <code>lib.rs</code> 12) and described startup sequence match the real files exactly.</li>
+  <li>SQL schema block in <code>architecture/README.md</code>/<code>systems/storage.md</code> matches the
+    union of the two migration files exactly (columns, CHECK constraints, both indexes).</li>
+  <li><code>specs/</code> fully removed; no stray references anywhere in the tree.</li>
+  <li>Spot-checked several specific claims (TUI's unwired <code>?</code> key, CLI/TUI color-assignment
+    mismatch, <code>PRAGMA foreign_keys</code>, 10,000-char content limit) &mdash; all accurate.</li>
+  <li>CI: build/lint/coverage all green.</li>
+</ul>
+
+<h2>Open questions for the author</h2>
+<ul>
+  <li>None outstanding from this reviewer. petr-muller's <code>CHANGES_REQUESTED</code> review
+    (4725390396) has not been re-reviewed/approved by them yet despite the author's response &mdash;
+    awaiting their action, not this reviewer's.</li>
+</ul>
+
+<h2>Autopilot log</h2>
+<ul>
+  <li><strong>2026-07-17T19:02:09Z:</strong> posted review as <code>REQUEST_CHANGES</code> (review id
+    4725371156), 2 inline comments (blocking on <code>docs/systems/cli.md:1</code>, nit on
+    <code>docs/systems/tui.md:1</code>), at head
+    <code>5d967ef28a7cf77213a81524da0bb569a10cfe5b</code>.</li>
+  <li><strong>2026-07-17T19:04:55Z:</strong> human reviewer petr-muller posted a separate
+    <code>CHANGES_REQUESTED</code> review (4725390396, no inline anchor) &mdash; "docs too specific,
+    prefer abstract language" &mdash; folded in as a new finding.</li>
+  <li><strong>2026-07-17T19:11Z:</strong> author pushed <code>24f31ba5</code> ("docs: rebase onto
+    entity-relations, fold delete-thought into cli/tui docs") &mdash; rebased onto main, added ADR 0012,
+    updated cli.md/storage.md/tui.md/errors.md/flows/tui-entity-filter.md/architecture/README.md for
+    entity relations; fixed tui.md's <code>restore()</code> attribution; folded
+    <code>flows/delete-thought.md</code> into cli.md/tui.md (file now 404s, confirmed intentional per
+    commit message).</li>
+  <li><strong>2026-07-17T19:15:39Z:</strong> author posted an issue comment addressing the specificity
+    concern &mdash; added a <code>docs/STYLE.md</code> rule (structural facts vs. behavioral constants)
+    and dropped <code>main.rs</code>/<code>lib.rs</code> line counts from <code>entry-points.md</code>.
+    Author pushed <code>11cdd774</code> with this change.</li>
+  <li><strong>2026-07-18T00:24Z:</strong> verified all three items directly against repo contents at head
+    <code>11cdd774</code> &mdash; all confirmed resolved (see Resolved above). Replied on both inline
+    threads confirming resolution. Attempted to resolve both GitHub conversation threads via GraphQL
+    <code>resolveReviewThread</code> &mdash; failed with <code>FORBIDDEN</code> (the
+    <code>petr-muller-reviewer</code> identity lacks the repo permissions needed for that mutation on this
+    fork-based PR); threads remain programmatically unresolved on GitHub despite being substantively
+    addressed. Not approving yet: petr-muller's (human) <code>CHANGES_REQUESTED</code> review still stands
+    unaddressed by their own re-review.</li>
+  <li><strong>2026-07-18T00:34:04Z:</strong> petr-muller posted another <code>CHANGES_REQUESTED</code>
+    review (4727098563, body "OK") at head <code>11cdd774</code>, then 22s later at 00:34:26Z posted an
+    <code>APPROVED</code> review (4727099301, body "OK 😅"). No new commits between these two reviews
+    &mdash; reads as the human reviewer's own re-review/self-correction converging to approval.</li>
+  <li><strong>2026-07-18T00:35:06Z:</strong> PR merged (merge commit
+    <code>1c010dc1a59bcb16e10ee610f83796f57bf55cf1</code>) at head <code>11cdd774</code>. No approval from
+    this automated reviewer was needed or posted &mdash; the human reviewer's own approval unblocked the
+    merge. Autopilot loop stopped.</li>
+</ul>
+
+</body>
+</html>
