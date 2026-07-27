@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review: petr-muller/wetware#232</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    color: #1a1a1a;
+    max-width: 860px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    background: #fff;
+  }
+  code, pre { font-family: "SF Mono", Consolas, Menlo, monospace; font-size: 0.88em; }
+  pre {
+    background: #f6f8fa;
+    border: 1px solid #e1e4e8;
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    overflow-x: auto;
+  }
+  code.path { background: #eef1f4; padding: 0.1em 0.4em; border-radius: 4px; }
+  header {
+    border-bottom: 2px solid #333;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  header dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; margin: 0.5rem 0; }
+  header dt { font-weight: 600; color: #555; }
+  header dd { margin: 0; }
+  h1 { font-size: 1.4rem; margin: 0 0 0.3rem 0; }
+  h2 { border-bottom: 1px solid #ddd; padding-bottom: 0.3rem; margin-top: 2.2rem; }
+  .verdict {
+    display: inline-block;
+    font-weight: 700;
+    padding: 0.3em 0.8em;
+    border-radius: 5px;
+    background: #d4f4dd;
+    color: #14532d;
+    margin-bottom: 0.8rem;
+  }
+  .finding { border: 1px solid #e1e4e8; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  .finding h3 { margin: 0 0 0.4rem 0; font-size: 1.05rem; }
+  .badge { font-size: 0.72em; font-weight: 700; text-transform: uppercase; padding: 0.15em 0.6em; border-radius: 4px; margin-right: 0.5em; letter-spacing: 0.03em; }
+  .badge.nit { background: #e2e8f0; color: #334155; }
+  .badge.blocking { background: #fecaca; color: #7f1d1d; }
+  .badge.should-fix { background: #fed7aa; color: #7c2d12; }
+  .badge.question { background: #dbeafe; color: #1e3a8a; }
+  ul { padding-left: 1.4rem; }
+  a { color: #0550ae; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Review: petr-muller/wetware#232</h1>
+  <dl>
+    <dt>Title</dt><dd>feat: add known aliases for entities</dd>
+    <dt>Head SHA</dt><dd><code>59bf7d8e67283ad86bdab022d510d6a4be0fb57f</code></dd>
+    <dt>Base</dt><dd><code>main</code></dd>
+    <dt>Reviewed at</dt><dd>2026-07-21T00:41:26Z</dd>
+    <dt>Link</dt><dd><a href="https://github.com/petr-muller/wetware/pull/232">github.com/petr-muller/wetware/pull/232</a></dd>
+  </dl>
+</header>
+
+<section>
+  <h2>Verdict</h2>
+  <div class="verdict">✅ Approve — approval posted at 2026-07-21T00:41:26Z</div>
+  <p>
+    Well-implemented, well-tested, and unusually thoroughly documented (ADR + flow doc + four system-doc
+    updates + glossary, all consistent with the code). Build, clippy, fmt, and the full test suite
+    (463/463) are all clean on the PR head. Of the 3 original nits, one (alias whitespace trimming) was
+    fixed in <code>59bf7d8e</code> and verified; the other two were addressed via author explanation with
+    sound rationale and left open, non-blocking.
+  </p>
+</section>
+
+<section>
+  <h2>What this PR does</h2>
+  <ul>
+    <li>New <code class="path">entity_aliases</code> table + <code>EntityAliasesRepository</code>, unique per entity (not globally) via <code>PRIMARY KEY (entity_id, alias)</code>.</li>
+    <li>Resolution centralized in <code>EntitiesRepository::resolve</code>: canonical name always wins first; falls back to alias lookup; two-or-more alias matches is a first-class <code>AmbiguousAlias</code> error.</li>
+    <li>New <code>entity_resolution::resolve_or_create_entity</code> service used by <code>add</code>/<code>edit</code>/<code>entity edit</code>'s bracket-mention extraction — ambiguous alias mentions print a stderr warning and skip linking rather than failing the whole save.</li>
+    <li>New <code>wet entity alias</code>/<code>unalias</code> subcommands, and a new <code>RenameCollidesWithAlias</code> guard on <code>entity rename</code> so a rename can't silently shadow another entity's alias.</li>
+    <li><code>entity show</code> gains an <code>Aliases: ...</code> line; <code>thoughts --on</code> filtering is now alias-aware via a pre-resolved id fed into the existing reachability CTE.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Findings</h2>
+
+  <div class="finding">
+    <h3><span class="badge nit">Nit</span>Unalias error hint suggests creating via <code>wet add</code> <em>(open — declined with rationale)</em></h3>
+    <p><code class="path">src/cli/entity_alias.rs:9-16</code></p>
+    <pre>fn require_entity(conn: &amp;Connection, name: &amp;str) -&gt; Result&lt;crate::models::entity::Entity, ThoughtError&gt; {
+    EntitiesRepository::resolve(conn, name)?.ok_or_else(|| {
+        eprintln!("Error: Entity '{}' not found", name);
+        eprintln!("Hint: Create the entity first by referencing it in a thought:");
+        eprintln!("  wet add \"Learning about [{}] today\"", name);</pre>
+    <p>The not-found hint always suggests creating the entity, which reads oddly when the command is
+    <code>unalias</code> (removing something). Pre-existing shared pattern copied from
+    <code>entity_relate.rs</code>/<code>entity_rename.rs</code>, not new to this PR.</p>
+    <p><strong>Author reply (2026-07-21T00:32:06Z):</strong> agreed it reads oddly, but leaving as-is — it's
+    copied verbatim from the existing pattern shared by every command that resolves an entity by name
+    (including <code>unrelate</code>, which has the same slight mismatch). Fixing it here would either
+    diverge the wording from its siblings or require a broader pre-existing cleanup; left as a followup.</p>
+  </div>
+
+  <div class="finding">
+    <h3><span class="badge nit">Nit</span>Redundant alias row after renaming to own alias <em>(open — declined with rationale)</em></h3>
+    <p><code class="path">src/cli/entity_rename.rs</code>, test at <code class="path">tests/contract/test_entity_rename_command.rs:82-90</code></p>
+    <pre>fn test_entity_rename_to_own_alias_succeeds() {
+    run_wet_command(&amp;["entity", "alias", "sarah", "--alias", "boss"], Some(&amp;temp_db));
+    let result = run_wet_command(&amp;["entity", "rename", "sarah", "boss"], Some(&amp;temp_db));
+    assert_eq!(result.status, 0, ...);</pre>
+    <p>Renaming an entity to a string that's already its own alias is correctly allowed (not a collision
+    with a <em>different</em> entity), but leaves a now-redundant <code>entity_aliases</code> row identical
+    to the new canonical name. Harmless — <code>resolve()</code> always checks canonical names first — just
+    unswept state.</p>
+    <p><strong>Author reply (2026-07-21T00:32:08Z):</strong> intentional, mirrors ADR 0013's existing
+    precedent of not guarding the old canonical name becoming "free" after a plain rename either. Since the
+    alias equals the entity's own new canonical name, <code>resolve()</code> short-circuits on the
+    canonical match before ever reaching the alias table, so the row is permanently inert.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Resolved findings</h2>
+
+  <div class="finding">
+    <h3><span class="badge nit">Nit</span>Alias values stored without trimming <em>(resolved)</em></h3>
+    <p><code class="path">src/storage/entity_aliases_repository.rs:21-30</code> (pre-fix)</p>
+    <pre>pub fn add_alias(conn: &amp;Connection, entity_id: i64, alias: &amp;str) -&gt; Result&lt;(), ThoughtError&gt; {
+    if alias.trim().is_empty() {
+        return Err(ThoughtError::InvalidInput("Alias cannot be empty".to_string()));
+    }
+    conn.execute(
+        "INSERT OR IGNORE INTO entity_aliases (entity_id, alias) VALUES (?1, ?2)",
+        (entity_id, alias),
+    )?;</pre>
+    <p>Rejects whitespace-only input but stores the raw, untrimmed string. A stored <code>" sar"</code>
+    won't match a later lookup for <code>"sar"</code> since resolution is case-insensitive but not
+    whitespace-insensitive.</p>
+    <p><strong>Resolved by <code>59bf7d8e</code></strong> ("fix: trim alias text before storing/matching
+    in entity_aliases_repository") — <code>add_alias</code>/<code>remove_alias</code> now trim before
+    storing/matching. Verified by checking out the commit, building, and running
+    <code>cargo nextest run entity_aliases</code> (16/16 passed, including the two new tests
+    <code>test_add_alias_trims_surrounding_whitespace</code>/<code>test_remove_alias_trims_surrounding_whitespace</code>).</p>
+  </div>
+</section>
+
+<section>
+  <h2>Things I checked and was fine with</h2>
+  <ul>
+    <li><code>EntitiesRepository::resolve</code> canonical-wins-first logic and ambiguity handling — unit tests cover all four outcomes (canonical match, canonical-over-conflicting-alias, unambiguous alias, no match, ambiguous alias).</li>
+    <li><code>thoughts_repository.rs::list_by_entity</code>/<code>list_latest_by_entity</code> CTE reseed from <code>WHERE name = ?1</code> to a pre-resolved id (<code>SELECT ?1</code>) — preserves the "unresolved name → empty result" contract and correctly propagates <code>AmbiguousAlias</code>.</li>
+    <li><code>entity_rename.rs</code> alias-collision guard runs before the transaction opens and correctly excludes the entity's own alias via <code>e.id != entity.id</code>; positive/negative contract tests present.</li>
+    <li><code>entity_edit.rs</code> threads the <em>resolved</em> canonical name into <code>update_description</code> (which does an exact, non-alias-aware lookup) — without this, editing an entity by alias would 404.</li>
+    <li><code>entity_aliases</code> FK with <code>ON DELETE CASCADE</code>, verified by <code>test_deleting_entity_cascades_alias_removal</code>.</li>
+    <li>All queries parameterized — no SQL injection surface.</li>
+    <li>Full local verification: <code>cargo build</code>, <code>cargo clippy --all-targets</code> (no new warnings), <code>cargo fmt --check</code> (clean), <code>cargo nextest run</code> (463/463 passed).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Open questions for the author</h2>
+  <ul>
+    <li>Should registering an alias equal to another entity's existing canonical name be rejected outright at <code>entity alias</code> time, rather than silently allowed and permanently shadowed by <code>resolve()</code>'s canonical-wins rule? Seems intentional per the ADR, but worth confirming it's not surprising in practice.
+      <br><strong>Author answer (issue comment, 2026-07-21T00:32:17Z):</strong> intentional per ADR 0013 — allowed and permanently shadowed by design, same as an alias equal to its own entity's canonical name. Rejecting outright would require <code>entity alias</code> to know every other entity's canonical name at registration time; failure mode is a harmless, discoverable no-op (via <code>entity show</code>'s <code>Aliases:</code> line). Not revisiting unless it trips someone up in practice.</li>
+    <li>Is TUI alias-awareness (explicitly deferred in the ADR's Consequences section) tracked as a follow-up issue, or just a known gap for now?
+      <br><strong>Author answer (issue comment, 2026-07-21T00:32:17Z):</strong> not tracked separately, just documented as a deliberate known gap in ADR 0013's Consequences section; offered to file a followup issue if a tracked pointer is wanted.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Autopilot log</h2>
+  <ul>
+    <li><strong>2026-07-21T00:28:54Z</strong> — posted review as <code>COMMENT</code> at head <code>a04fd1f01dfb1ad48a2164bc8638929b3d11175e</code>, 3 inline nit comments (<code class="path">entity_aliases_repository.rs</code>, <code class="path">entity_alias.rs</code>, <code class="path">test_entity_rename_command.rs</code>), body carried the "Checked" and "Open questions" sections. No blocking findings, so <code>REQUEST_CHANGES</code> was not used. Review: <a href="https://github.com/petr-muller/wetware/pull/232#pullrequestreview-4740066946">pullrequestreview-4740066946</a>.</li>
+    <li><strong>2026-07-21T00:32:05Z–00:32:17Z</strong> — author pushed <code>59bf7d8e</code> (fixes the trimming nit) and replied inline on all 3 threads plus the review body's open questions.</li>
+    <li><strong>2026-07-21T00:40:58Z</strong> — re-review at head <code>59bf7d8e67283ad86bdab022d510d6a4be0fb57f</code>: verified the trim fix by checkout + build + targeted test run (16/16 passed), replied confirming resolution on the trimming thread. Attempted <code>resolveReviewThread</code> via GraphQL — failed with <code>FORBIDDEN</code> (<code>petr-muller-reviewer</code> lacks write/collaborator permission on the base repo to resolve threads on public PRs); thread left open on GitHub despite being logically resolved. Other 2 nits and both open questions addressed via author explanation, not code changes — left open, no further action, rationale sound in both cases.</li>
+    <li><strong>2026-07-21T00:41:26Z</strong> — posted <code>APPROVE</code> review at head <code>59bf7d8e67283ad86bdab022d510d6a4be0fb57f</code>: no blocking findings remain, no unresolved <code>CHANGES_REQUESTED</code>, no new merge risk from the fix commit. Review: <a href="https://github.com/petr-muller/wetware/pull/232#pullrequestreview-4740140644">pullrequestreview-4740140644</a>.</li>
+  </ul>
+</section>
+
+</body>
+</html>
