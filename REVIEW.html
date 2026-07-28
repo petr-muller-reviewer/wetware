@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review: petr-muller/wetware#238</title>
+<style>
+  :root {
+    --fg: #1b1f23; --muted: #6a737d; --bg: #ffffff; --panel: #f6f8fa;
+    --border: #d8dee4; --code-bg: #f2f4f7;
+    --blocking: #b31d28; --should: #b8860b; --nit: #2b6cb0; --question: #6b46c1;
+    --ok: #1a7f37;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fg: #e6edf3; --muted: #9198a1; --bg: #0d1117; --panel: #161b22;
+      --border: #30363d; --code-bg: #1c2128;
+      --blocking: #ff7b72; --should: #e3b341; --nit: #79c0ff; --question: #d2a8ff;
+      --ok: #56d364;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1.25rem 5rem;
+    background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 16px; line-height: 1.65;
+  }
+  .wrap { max-width: 62rem; margin: 0 auto; }
+  .text { max-width: 46rem; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+  code { background: var(--code-bg); padding: 0.12em 0.36em; border-radius: 3px; font-size: 0.88em; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.85rem 1rem; overflow-x: auto; font-size: 0.83rem; line-height: 1.55; margin: 0.7rem 0;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  h1 { font-size: 1.7rem; margin: 0 0 0.4rem; line-height: 1.25; }
+  h2 {
+    font-size: 1.22rem; margin: 2.6rem 0 0.9rem;
+    padding-bottom: 0.35rem; border-bottom: 1px solid var(--border);
+  }
+  h3 { font-size: 1.02rem; margin: 0 0 0.5rem; }
+  p { margin: 0.65rem 0; }
+  ul { margin: 0.6rem 0; padding-left: 1.35rem; }
+  li { margin: 0.32rem 0; }
+  a { color: inherit; }
+  header.meta {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.1rem 1.25rem; margin-bottom: 1.5rem;
+  }
+  header.meta dl {
+    display: grid; grid-template-columns: max-content 1fr;
+    gap: 0.3rem 1.1rem; margin: 0.8rem 0 0; font-size: 0.88rem;
+  }
+  header.meta dt { color: var(--muted); }
+  header.meta dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+  .verdict {
+    border: 1px solid var(--border); border-left: 5px solid var(--blocking);
+    border-radius: 6px; background: var(--panel); padding: 1rem 1.2rem; margin: 1rem 0 0;
+  }
+  .verdict .bottom-line { font-weight: 700; font-size: 1.05rem; color: var(--blocking); }
+  .finding {
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 1rem 1.15rem; margin: 1rem 0; background: var(--panel);
+  }
+  .finding.blocking { border-left: 5px solid var(--blocking); }
+  .finding.should   { border-left: 5px solid var(--should); }
+  .finding.nit      { border-left: 5px solid var(--nit); }
+  .finding.question { border-left: 5px solid var(--question); }
+  .sev {
+    display: inline-block; font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.16em 0.5em; border-radius: 3px; margin-bottom: 0.5rem;
+    border: 1px solid currentColor;
+  }
+  .sev.blocking { color: var(--blocking); }
+  .sev.should   { color: var(--should); }
+  .sev.nit      { color: var(--nit); }
+  .sev.question { color: var(--question); }
+  .loc { font-size: 0.84rem; color: var(--muted); margin: 0 0 0.6rem; }
+  .loc code { font-size: 0.86em; }
+  .hl { color: var(--blocking); font-weight: 600; }
+  .cmt { color: var(--muted); }
+  .none { color: var(--ok); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="meta">
+  <h1>Review: <a href="https://github.com/petr-muller/wetware/pull/238">petr-muller/wetware#238</a></h1>
+  <div style="color:var(--muted)">feat(cli): add entity merge command</div>
+  <dl>
+    <dt>PR</dt><dd>petr-muller/wetware#238</dd>
+    <dt>Head SHA</dt><dd>2ac4a35c976a98c708b61379f0b24c26e1ce16f2</dd>
+    <dt>Base</dt><dd>main</dd>
+    <dt>Reviewed at</dt><dd>2026-07-28T00:26:59Z</dd>
+  </dl>
+</header>
+
+<div class="text">
+
+<h2>Verdict</h2>
+<div class="verdict">
+  <div class="bottom-line">Request changes</div>
+  <p>Careful, well-tested, well-documented work — the wording-preserving redirect is the right call and
+  ADR 0014 argues it properly, and splitting <code>merge(conn, ...)</code> out of <code>execute</code> so
+  integration tests drive the real transaction is a genuine improvement over what
+  <code>test_entity_rename.rs</code> had to do. One correctness bug blocks: merging into an entity whose
+  name contains parentheses writes markup the parser cannot read back, which silently desynchronizes
+  stored text from the link table and reverts the merge on the next edit. It is an edge case, but it is
+  silent, irreversible, and the guard is four lines mirroring one the codebase already has in
+  <code>entity_rename.rs</code>. Everything else is a nit or optional polish.</p>
+  <p style="margin-bottom:0"><strong>Verified at head SHA:</strong> <code>cargo fmt --check</code> clean;
+  <code>cargo nextest run</code> 496 passed / 1 skipped; <code>cargo clippy --all-targets</code> emits
+  3 warnings, all pre-existing in files this PR does not touch (<code>src/input/editor.rs:33</code>,
+  <code>src/tui/input.rs:190</code>, <code>src/config.rs:158</code>).</p>
+</div>
+
+<h2>What this PR does</h2>
+<ul>
+  <li>Adds <code>wet entity merge &lt;name&gt; --into &lt;target&gt;</code>, folding one entity into
+  another in a single transaction; both names resolve alias-aware, merging into itself errors with a
+  new <code>SelfMerge</code> variant.</li>
+  <li>Introduces <code>redirect_entity_references</code> alongside the existing
+  <code>rewrite_entity_references</code>: references keep the wording originally written
+  (<code>[Alice]</code> becomes <code>[Alice](Bob)</code>, not <code>[Bob]</code>), collapsing to bare
+  form when the display text already names the target.</li>
+  <li>Re-points <code>thought_entities</code> onto the target with <code>INSERT OR IGNORE</code>, so a
+  thought naming both entities keeps a single link; adds <code>repoint_thought_links</code> and the
+  codebase's first entity <code>delete</code> to <code>EntitiesRepository</code>.</li>
+  <li>Preserves rather than picks a winner: source description appended to target's, aliases and
+  parent/child relations transferred (edges that would self-relate or close a cycle silently dropped),
+  then the source row deleted and <code>ON DELETE CASCADE</code> clears the rest.</li>
+  <li>Documents the decisions in a new ADR 0014 and <code>docs/flows/entity-merge.md</code>, updates the
+  affected system docs and glossary, and back-references from ADR 0010 where merge was declared out of
+  scope.</li>
+</ul>
+
+</div>
+
+<h2>Findings</h2>
+
+<div class="finding blocking">
+  <span class="sev blocking">Blocking</span>
+  <h3>Merging into an entity whose name contains <code>(</code> or <code>)</code> writes unparseable markup</h3>
+  <p class="loc"><code>src/services/entity_parser.rs:173</code> &nbsp;·&nbsp; guard belongs in
+  <code>src/cli/entity_merge.rs:78</code></p>
+  <p><code>format!("[{}]({})", alias, new_target)</code> assumes <code>new_target</code> is safe to embed
+  inside <code>(...)</code>, but <code>ENTITY_PATTERN</code>'s group 2 is
+  <code>\(([^()]+)\)</code>. Entity names may contain parentheses, because group 1 is
+  <code>[^\[\]]+</code> — so <code>wet add "[Alice (HR)]"</code> creates exactly such an entity through
+  ordinary use.</p>
+<pre><code><span class="cmt">// src/services/entity_parser.rs:169-175</span>
+<span class="cmt">// `[NewTarget](NewTarget)` carries no more information than `[NewTarget]`.</span>
+if alias.to_lowercase() == target_lower {
+    format!("[{}]", alias)
+} else {
+    format!("[{}]({})", alias, <span class="hl">new_target</span>)   <span class="cmt">// &lt;- not escaped / not validated</span>
+}</code></pre>
+  <p>Reproduced end-to-end against a scratch DB at this head SHA. The stored content becomes
+  <code>Standup with [Bob](Alice (HR))</code>, the optional group fails to match, and the reference
+  re-parses as a bare <code>[Bob]</code>:</p>
+<pre><code>$ wet add "Coffee with [Alice (HR)]"
+$ wet add "Standup with [Bob]"
+$ wet entity merge "Bob" --into "Alice (HR)"
+Merged entity 'Bob' into 'Alice (HR)'. Updated 1 thought(s) and 0 description(s).
+
+$ wet thoughts
+[2] 2026-07-28 - Standup with <span class="hl">Bob(Alice (HR))</span>   <span class="cmt">&lt;- target leaked into display text</span></code></pre>
+  <p>Worse than the display glitch: because <code>wet edit</code> re-extracts entities by name, any later
+  edit of that thought recreates a fresh <code>Bob</code> entity and moves the link off the survivor —
+  silently undoing the merge for that thought, with no error and no undo:</p>
+<pre><code>$ wet edit 2 --editor     <span class="cmt"># any content change</span>
+$ wet entities
+Alice (HR)
+<span class="hl">Bob</span>                        <span class="cmt">&lt;- resurrected; merge undone for this thought</span></code></pre>
+  <p>The project already treats this character class as a hazard —
+  <code>entity_rename.rs:33</code> rejects <code>[ ] ( )</code> in a new name, with a contract test
+  (<code>test_entity_rename_rejects_bracket_characters_in_new_name</code>). That guard does not help
+  here, because the merge target is an <em>existing</em> entity that may have been created implicitly by
+  <code>wet add</code>. Note the direction matters: the <strong>source</strong> side is fine
+  (<code>[Alice (HR)]</code> → <code>[Alice (HR)](Bob)</code> re-parses correctly, also verified), and
+  brackets in a target name are fine too. Only target-side parentheses break. Suggested fix, in
+  <code>merge()</code> after resolution:</p>
+<pre><code>if target.canonical_name.contains(['(', ')']) {
+    return Err(ThoughtError::InvalidInput(format!(
+        "Cannot merge into '{}': entity names containing '(' or ')' cannot be used as \
+         reference targets. Rename it first: wet entity rename \"{}\" \"&lt;new name&gt;\"",
+        target.canonical_name, target.canonical_name
+    )));
+}</code></pre>
+</div>
+
+<div class="finding should">
+  <span class="sev should">Should fix</span>
+  <h3>Relations dropped by a merge are invisible and unrecoverable</h3>
+  <p class="loc"><code>src/cli/entity_merge.rs:188-202</code></p>
+  <p>Edges that would become self-relations or close a cycle are <code>continue</code>d. Dropping rather
+  than erroring is the right call — ADR 0014 argues it well, a merge should not fail on a graph shape the
+  user never asked for — but the drop is silent, irreversible, and <code>MergeSummary</code> has no field
+  for it. A user merging entities deep in a relation graph gets no signal that part of the graph was
+  discarded.</p>
+<pre><code>for parent in EntityRelationsRepository::list_parents(tx, source_id)? {
+    let parent_id = parent.id.unwrap();
+    if parent_id == target_id || EntityRelationsRepository::would_create_cycle(tx, target_id, parent_id)? {
+        <span class="hl">continue;</span>   <span class="cmt">// silent, irreversible, uncounted</span>
+    }
+    EntityRelationsRepository::add_relation(tx, target_id, parent_id)?;
+}</code></pre>
+  <p>Counting the skips and adding them to the summary line — <em>"Dropped 2 relation(s) that would have
+  become self-relations or cycles."</em> — costs a few lines and makes the loss recoverable by hand.</p>
+</div>
+
+<div class="finding nit">
+  <span class="sev nit">Nit</span>
+  <h3>Reported thought count understates what the merge did; <code>repoint_thought_links</code> return value discarded</h3>
+  <p class="loc"><code>src/cli/entity_merge.rs:126</code></p>
+  <p><code>repoint_thought_links</code> computes and returns the number of links created, and the call
+  site drops it. <code>thoughts_updated</code> counts only <em>text</em> rewrites, so a thought
+  referencing the source through a registered alias moves onto the target without being counted:</p>
+<pre><code>$ wet add "Hi [Alice]"; wet add "Hi [Bob]"
+$ wet entity alias Alice --alias Ali
+$ wet add "Coffee with [Ali]"
+$ wet entity merge Alice --into Bob
+Merged entity 'Alice' into 'Bob'. Updated <span class="hl">1</span> thought(s) and 0 description(s).
+<span class="cmt">// two thoughts moved onto Bob; the message says one</span></code></pre>
+  <p>The behavior is correct; only the reporting misleads. The number you'd want is already being
+  computed and thrown away — using it also resolves the fact that the documented return value currently
+  has no non-test consumer, which reads as speculative API under the repo's YAGNI rule.</p>
+</div>
+
+<div class="finding nit">
+  <span class="sev nit">Nit</span>
+  <h3><code>merge_description</code> loads every entity to fetch two rows</h3>
+  <p class="loc"><code>src/cli/entity_merge.rs:142-146</code></p>
+<pre><code>let entities = EntitiesRepository::list_all(tx)?;
+let find = |id: i64| entities.iter().find(|e| e.id == Some(id));</code></pre>
+  <p>Pulls all entities with full description text, then linear-scans for two IDs. Immaterial at current
+  scale, and the doc comment is honest about why it re-reads (to pick up the already-redirected text),
+  but a <code>find_by_id</code> would express the intent directly. Worth it only if you are adding one
+  anyway.</p>
+</div>
+
+<div class="finding nit">
+  <span class="sev nit">Nit</span>
+  <h3>Root <code>README.md</code> does not document the command</h3>
+  <p class="loc"><code>README.md:112</code></p>
+  <p>There is a <code>### Rename an entity</code> section with no <code>### Merge entities</code>
+  counterpart. The PR description says "both READMEs" were updated, but only
+  <code>docs/architecture/README.md</code> changed. Mild counterpoint: the root README already omits
+  <code>entity alias</code>, <code>entity relate</code> and <code>entity show</code>, so it is stale
+  independently of this PR — flagging mainly because the description claims otherwise.</p>
+</div>
+
+<div class="finding question">
+  <span class="sev question">Question</span>
+  <h3>Multi-repository orchestration placed in <code>cli/</code> rather than <code>services/</code></h3>
+  <p class="loc"><code>src/cli/entity_merge.rs:78</code></p>
+  <p><code>pub fn merge(conn, ...)</code> puts multi-repository orchestration in the CLI layer, where
+  CLAUDE.md says "CLI delegates to services and repositories". The PR and
+  <code>docs/systems/cli.md</code> both call this out as deliberate and justify it on testability, and
+  moving it to <code>services/</code> would break that module's current all-pure-functions character —
+  so I think the call is right. Raising it only because it sets a precedent worth being intentional
+  about the next time a command needs the same treatment.</p>
+</div>
+
+<div class="text">
+
+<h2>Things I checked and was fine with</h2>
+<ul>
+  <li><strong>Cycle-check argument order</strong> — <code>would_create_cycle(conn, child_id, parent_id)</code>
+  matches <code>add_relation(conn, child_id, parent_id)</code>; both loops pass them consistently. I also
+  tried to construct a case where a cycle exists only <em>through</em> the not-yet-deleted source (which
+  would drop an edge that should survive) and could not — any such path would already be a pre-existing
+  cycle.</li>
+  <li><strong>Text-rewrite coverage</strong> — <code>list_by_entity</code> walks descendants, so it is a
+  superset of thoughts linked to the source; every thought literally containing <code>[Source]</code> or
+  <code>[x](Source)</code> is linked by construction. The description loop correctly iterates
+  <em>all</em> entities, not just the two being merged.</li>
+  <li><strong>Ordering inside the transaction</strong> — text rewrite before row deletion, alias and
+  relation transfer before the cascade, <code>merge_description</code> re-reading post-redirect text.
+  All correct, and all explained in comments.</li>
+  <li><strong><code>INSERT OR IGNORE</code></strong> on the junction table correctly handles a thought
+  linked to both entities; covered by
+  <code>test_repoint_thought_links_tolerates_thought_linked_to_both</code>.</li>
+  <li><strong>Case handling</strong> — <code>source.name</code> is lowercase,
+  <code>redirect_entity_references</code> lowercases both sides, <code>transfer_aliases</code> compares
+  against lowercase <code>target.name</code>. Consistent throughout.</li>
+  <li><strong>Transaction atomicity</strong> — resolution happens outside the transaction, everything
+  mutating inside it; <code>test_merge_missing_entity_leaves_database_untouched</code> covers the
+  rollback path.</li>
+  <li><strong>Source-side parentheses are safe</strong> — <code>[Alice (HR)]</code> →
+  <code>[Alice (HR)](Bob)</code> re-parses correctly (verified). Brackets in a target name are safe too,
+  since group 2 permits them. Only target-side parens break.</li>
+  <li><strong><code>CHANGELOG.md</code></strong> is release-please managed — not this PR's
+  responsibility.</li>
+  <li><strong>Test coverage</strong> — 25 new tests, and they test behavior rather than implementation.
+  The self-relation, alias-skip, both-sides-aliased and single-link cases are exactly the ones I would
+  have asked for.</li>
+  <li><strong>Docs discipline</strong> — ADR, flow doc, four system docs and the glossary all updated in
+  the same change per CLAUDE.md's workflow. <code>docs/README.md</code> links the flows directory rather
+  than enumerating flows, so there is no index gap.</li>
+</ul>
+
+<h2>Open questions for the author</h2>
+<ul>
+  <li>Should merge report dropped relations in its summary line, or is silent dropping acceptable given
+  ADR 0014 documents it? My worry is only that it is invisible <em>and</em> irreversible — either
+  property alone would be fine.</li>
+  <li>For the paren guard: reject outright, or fall back to <code>rewrite_entity_references</code>
+  (rename-style wording replacement) for paren-named targets so the merge still succeeds? Rejecting is
+  simpler and the rename workaround is one command, but you may prefer not to have a merge that cannot
+  be completed.</li>
+  <li>Is auto-registering the source's name as an alias of the survivor worth an opt-in flag now, or
+  genuinely deferred until the follow-up command proves annoying in practice? The ADR's reasoning for not
+  doing it by default is convincing; I am only asking about the flag.</li>
+</ul>
+
+</div>
+</div>
+</body>
+</html>
