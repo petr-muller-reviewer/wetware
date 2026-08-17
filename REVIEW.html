@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Review: PR #243</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; color: #1a1a1a; max-width: 860px; margin: 2rem auto; padding: 0 1.5rem; }
+  code, pre { font-family: "SF Mono", Consolas, Monaco, monospace; font-size: 0.9em; }
+  pre { background: #f5f5f5; padding: 0.75rem 1rem; border-radius: 6px; overflow-x: auto; }
+  header { border-bottom: 2px solid #ddd; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  header dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.5rem 0; }
+  header dt { font-weight: 600; color: #555; }
+  h2 { border-bottom: 1px solid #eee; padding-bottom: 0.3rem; margin-top: 2rem; }
+  .verdict { background: #eaf7ea; border: 1px solid #b6dfb6; border-radius: 6px; padding: 1rem 1.25rem; }
+  .verdict.approve { background: #eaf7ea; border-color: #b6dfb6; }
+  ul { padding-left: 1.4rem; }
+  .none { color: #666; font-style: italic; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Review: build(deps): bump thiserror from 2.0.19 to 2.0.20</h1>
+  <dl>
+    <dt>PR</dt><dd><a href="https://github.com/petr-muller/wetware/pull/243">petr-muller/wetware#243</a></dd>
+    <dt>Head SHA</dt><dd><code>c4b6f8e842c6afbaf0ec04967eb1f11871d39e4d</code></dd>
+    <dt>Base</dt><dd><code>main</code></dd>
+    <dt>Reviewed at</dt><dd>2026-08-17T22:47:42Z</dd>
+  </dl>
+</header>
+
+<h2>Verdict</h2>
+<div class="verdict approve">
+  <strong>Approve.</strong> This is a routine Dependabot patch bump of a direct dependency (<code>thiserror</code> 2.0.19 → 2.0.20). The only upstream change is a clippy-lint suppression in derive-generated code plus CI/test maintenance — no functional or API change, no CVE. Only <code>Cargo.lock</code> is touched in the PR.
+</div>
+
+<h2>What this PR does</h2>
+<ul>
+  <li>Bumps the direct dependency <code>thiserror</code> from 2.0.19 to 2.0.20 (Dependabot).</li>
+  <li><code>Cargo.toml</code> is unchanged — the version constraint stays <code>"2.0"</code> (<code>Cargo.toml:17</code>).</li>
+  <li>Only <code>Cargo.lock</code> changes (10 lines added, 10 removed), moving <code>thiserror</code>, its companion <code>thiserror-impl</code>, and several transitive re-pins (e.g. <code>ratatui</code>, <code>nucleo-matcher</code>) that also depend on <code>thiserror</code> to the same version.</li>
+  <li>No project source, tests, or docs are touched.</li>
+</ul>
+
+<h2>Findings</h2>
+<p class="none">None. No blocking issues, should-fix items, nits, or questions arose from the dependency analysis.</p>
+
+<h2>Things I checked and was fine with</h2>
+<ul>
+  <li>Confirmed the PR is dep-only via <code>git diff --stat</code> — only <code>Cargo.lock</code> changed.</li>
+  <li>Freshness: new release published 2026-08-08 per crates.io (9 days old at review time), not yanked, a real tagged release (not a pseudo-version).</li>
+  <li><code>thiserror</code> is a <strong>direct</strong> dependency (<code>Cargo.toml:17</code>), used for the project's <code>ThoughtError</code> types in <code>src/errors/</code> — compile-time derive macro only, no runtime I/O or untrusted-input parsing.</li>
+  <li>Changelog review (<code>dtolnay/thiserror</code> 2.0.19...2.0.20 via <code>gh api compare</code> and <code>gh release view</code>): only substantive change is suppressing a <code>redundant_field_names</code> clippy lint in generated code (#454), plus CI/test maintenance. No behavior or API change.</li>
+</ul>
+
+<h2>Open questions for the author</h2>
+<p class="none">None.</p>
+
+</body>
+</html>
