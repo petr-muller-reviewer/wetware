@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Review of petr-muller/wetware#242</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; color: #1a1a1a; max-width: 800px; margin: 2rem auto; padding: 0 1.5rem; background: #fff; }
+  code, pre { font-family: "SF Mono", Consolas, Menlo, monospace; }
+  header { border-bottom: 2px solid #ddd; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  header dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.5rem 0; }
+  header dt { font-weight: 600; color: #555; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 1px solid #eee; padding-bottom: 0.3rem; }
+  .verdict { background: #eafaf1; border-left: 4px solid #2ecc71; padding: 0.75rem 1rem; margin: 1rem 0; }
+  .finding { border: 1px solid #eee; border-radius: 6px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
+  .none { color: #666; font-style: italic; }
+  code.loc { background: #f5f5f5; padding: 0.1rem 0.35rem; border-radius: 3px; }
+  ul { padding-left: 1.4rem; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>Review of petr-muller/wetware#242</h1>
+<dl>
+  <dt>PR</dt><dd><a href="https://github.com/petr-muller/wetware/pull/242">petr-muller/wetware#242</a></dd>
+  <dt>Title</dt><dd>build(deps): bump rusqlite from 0.40.1 to 0.40.2</dd>
+  <dt>Head SHA</dt><dd><code>bf1e97120fcdfa859089f7d1ab09c2710135f178</code></dd>
+  <dt>Base</dt><dd>main</dt>
+  <dt>Reviewed at</dt><dd>2026-08-17T22:51:59Z</dd>
+</dl>
+</header>
+
+<div class="verdict">
+<strong>Verdict: Approve.</strong> Dep-only bump of a directly-used, heavily-imported dependency (rusqlite/libsqlite3-sys), but the upstream change between the two versions is a single MSRV-lowering commit with no behavior, API, or security change. Release is 9 days old — not brand new, but not stale either — and there's nothing in the diff to be exposed to regardless.
+</div>
+
+<h2>What this PR does</h2>
+<ul>
+  <li>Bumps <code class="loc">rusqlite</code> 0.40.1 → 0.40.2 in <code class="loc">Cargo.lock</code> (direct dependency, declared as <code class="loc">Cargo.toml:15</code>).</li>
+  <li>Transitively bumps <code class="loc">libsqlite3-sys</code> 0.38.1 → 0.38.2 (same upstream repo, released in the same commit).</li>
+  <li>No <code class="loc">Cargo.toml</code> or source changes — lockfile only.</li>
+</ul>
+
+<h2>Findings</h2>
+<p class="none">None.</p>
+
+<h2>Dependency analysis</h2>
+<div class="finding">
+<strong>Freshness</strong>
+<p>v0.40.2 tagged 2026-08-08T14:20:24Z, 9 days old at review time. Real tagged release, not a pseudo-version. Not in the &lt;5-day danger zone, but young enough to note.</p>
+</div>
+<div class="finding">
+<strong>Usage</strong>
+<p>Direct dependency, bundled SQLite feature. Imported in 18 source files spanning <code class="loc">storage/</code> (connection, migrations, all repositories), <code class="loc">services/</code>, <code class="loc">cli/</code>, and <code class="loc">tui/</code> — this is the project's core persistence layer.</p>
+</div>
+<div class="finding">
+<strong>Changelog &amp; exposure</strong>
+<p>Compare <code class="loc">v0.40.1...v0.40.2</code> on rusqlite/rusqlite: one substantive commit, "Lower MSRV to 1.88.0", plus a CI workflow tweak and the release-prep commit. No API or behavior changes, no CVE fix. <code class="loc">libsqlite3-sys</code> moved in lockstep for the same reason. Despite the heavy import surface, exposure is effectively nil since there's no changed code path.</p>
+</div>
+
+<h2>Things I checked and was fine with</h2>
+<ul>
+  <li><code class="loc">Cargo.lock</code> diff limited to version/checksum bumps for rusqlite and libsqlite3-sys — no other manifest or lockfile churn.</li>
+  <li>Import surface of rusqlite across the codebase (grep across <code class="loc">src/</code>, 18 files).</li>
+  <li>Upstream compare and release notes via <code class="loc">gh api</code> / <code class="loc">gh release view</code>.</li>
+</ul>
+
+<h2>Open questions for the author</h2>
+<p class="none">None.</p>
+
+</body>
+</html>
